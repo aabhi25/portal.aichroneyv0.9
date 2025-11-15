@@ -1,0 +1,58 @@
+# Hi Chroney - AI Business Chatbot Platform
+
+## Overview
+Hi Chroney is a multi-tenant AI chatbot platform designed for businesses to enhance customer engagement and lead generation. It allows SuperAdmins to manage accounts and Business Users to handle products, FAQs, and leads through an AI-powered conversational interface. Key features include dynamic product showcasing, knowledge base Q&A, automated lead capture, and an AI-powered appointment booking system, all within a secure, role-based access control system. The platform aims to provide efficient, intelligent solutions for business growth.
+
+## User Preferences
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### UI/UX Decisions
+The frontend is built with React 18, TypeScript, Vite, Shadcn UI (Radix UI), and Tailwind CSS, supporting light/dark modes. The design emphasizes conversational clarity with a fixed gradient header, role-based sidebar, and a responsive, centered layout. AI responses are card-based, and user input uses gradient bubbles. The navigation prioritizes Home, Insights, Conversations, Leads, Admin sections, Train Chroney, Products, FAQs, Shopify, Calendar, Website Scan, and Widget. A redesigned login page features a modern split layout with an auto-rotating use case carousel, glassmorphism design, and an animated gradient background. The Calendar page uses a two-column layout: calendar with visual indicators (40%) and form/filtered list panel (60%) on desktop, stacked on mobile. The Weekly Schedule tab features a Google-style business hours interface with vertical day-by-day layout (Sunday-Saturday), explicit edit mode activated by "Update Schedule" button, batch saving via "Save Changes" button, and support for multiple time ranges per day with inline time inputs and per-day "Closed" checkboxes. The Slot Overrides tab integrates a month-view calendar with color-coded indicators—purple background for all-day blocks and amber dots for time-specific blocks—enabling date selection to pre-fill forms and filter the blocked slots list. The Widget Settings page features a modern split-screen layout with a tabbed interface (Style, Behavior, Embed) on the left and a sticky live preview panel on the right, providing real-time visual feedback as settings change. The design includes gradient backgrounds, improved visual hierarchy, enhanced color pickers with live gradient preview, and interactive button style/animation selectors. The Website Analysis page (About) features a redesigned interface with a gradient hero section, three-tab organization (Overview, Analyzed Pages, Business Profile), pill-based status indicators with icons and colors, accordion-style analyzed pages display, and organized business profile cards (Identity, Offerings, Key Details, Contact & Operations) with badge lists and improved spacing for a polished, professional appearance.
+
+### Technical Implementations
+The backend uses Express.js with Node.js, implementing session-based authentication with httpOnly cookies, bcrypt hashing, and role-based access control. APIs support authentication, SuperAdmin business account management, and CRUD operations for conversations, messages, products, FAQs, and leads, with multi-tenancy enforced by `businessAccountId` filtering.
+
+### Feature Specifications
+-   **Multi-Tenant Authentication & Admin Dashboards**: SuperAdmins manage business accounts and users (1:1 relationship) through a dedicated dashboard. Business Users manage their products, FAQs, leads, company descriptions, and chatbot training.
+-   **Business Account Suspension**: SuperAdmins can suspend accounts, which restricts user login and disables the external chatbot widget.
+-   **SuperAdmin Feature Toggles**: SuperAdmins can enable/disable Shopify and Appointment features per business account. When Shopify is enabled, the business user sees the Shopify tab (Products tab is hidden). When Appointments is enabled, the Calendar tab is visible. Feature settings update the sidebar visibility in real-time through cache invalidation.
+-   **SuperAdmin Insights Dashboard**: Provides comprehensive analytics for all business accounts, including user count, login times, lead generation, and conversation metrics.
+-   **Demo Pages**: SuperAdmins can create shareable demo pages with token-based public URLs to showcase AI chatbot capabilities. Features include business account selection, optional titles/descriptions/expiration dates, active/inactive status toggles, token regeneration, copy-to-clipboard for share links, and public viewer pages that display business information, website analysis content, and embedded chat widgets. Demo pages use cryptographically secure 32-byte random tokens for access control.
+-   **Chroney AI Chat**: Powered by OpenAI GPT-4.1 nano, featuring context-aware typing indicators, tool-based function calling (products, FAQs, lead capture, appointment booking), 15-minute conversation memory, word-by-word streaming, and configurable OpenAI API keys.
+-   **AI-Powered Appointment Booking**: A comprehensive scheduling system enabling conversational appointment booking. It includes weekly schedule templates, slot overrides (with all-day blocking support for holidays/vacations), AI tools for listing available slots and booking appointments, a calendar management page with multi-status tracking and multi-day batch scheduling, and a master on/off toggle for enabling/disabling appointment bookings. When disabled, Chroney informs customers that appointments are not being accepted. All times are handled in IST (Indian Standard Time, UTC+5:30) using date-fns-tz for accurate timezone management.
+-   **Train Chroney Page**: Allows Business Users to train Chroney using natural language instructions.
+-   **Settings Page**: Business Users configure currency, OpenAI API keys, and change passwords. SuperAdmins can change their password and download database backups.
+-   **Forgot Password System**: Secure password reset functionality (tokens logged to console).
+-   **Widget Settings Page (Widget Studio)**: A redesigned, intuitive interface for customizing chatbot appearance with a modern split-screen layout. Features include a tabbed organization (Style, Behavior, Embed) on the left panel and a sticky live preview on the right that updates in real-time. Users can customize brand colors with gradient support, choose from 4 button styles (circular, rounded, pill, square), select animation effects, configure AI personality (friendly, professional, funny, polite, casual), set welcome messages (custom or AI-generated), and copy embed code for website integration. Auto-save functionality persists changes automatically.
+-   **Product Management**: Supports product image uploads, optional pricing, and intelligent product cataloging with categories, tags, and relationships for AI recommendations.
+-   **Proactive Lead Capture**: Chroney detects buying intent and uses the `capture_lead` tool to collect contact information.
+-   **FAQ Management**: Business Users can create, edit, and delete FAQs directly. FAQs are immediately published and available to Chroney for answering customer questions.
+-   **Insights Dashboard (Business User)**: Tracks key metrics, recent activity, and leads with AI-powered conversation analysis.
+-   **Conversations Tab**: A two-panel interface for viewing searchable/filterable conversation lists and full message histories.
+-   **Website Analysis with Anti-Hallucination System**: Allows Business Users to scrape and analyze website content using OpenAI GPT-4o with evidence-backed extraction. Features a hybrid anti-hallucination system including: evidence-based extraction requiring verbatim quotes for all data, deterministic validation filtering suspicious patterns (fake phone numbers like "123-456-7890", fake addresses like "123 Street"), confidence scoring for extracted fields, and automatic rejection of unverified data. Uses temperature=0 and top_p=0.1 for maximum factuality. Includes comprehensive multi-page crawling that automatically discovers and analyzes up to 11 pages (homepage + 10 internal pages) with smart priority-based page selection ensuring critical business pages (about, contact, services, products, pricing) are analyzed first before less important content (blog posts, legal pages). Features smart URL normalization with deduplication (removes tracking params like utm_, fbclid while preserving content params), per-page content storage with expandable UI showing all analyzed pages, and intelligent depth-based prioritization that prevents nested pages (e.g., /blog/services-update) from receiving high priority scores. Extracted business information is integrated into Chroney's context for accurate, grounded responses. Business Users can delete individual analyzed pages via trash icon buttons, removing them from Chroney's context immediately through cache invalidation.
+-   **Scan Docs - PDF Training Documents**: Business Users can upload PDF documents to provide additional context for Chroney. The system uses pdf-parse for text extraction and OpenAI GPT-4o-mini for AI-powered summarization and key point extraction. Features include drag-and-drop upload with 25MB file size limit, multi-file support, background processing with status tracking (pending/processing/completed/failed), expandable accordions showing summaries and key points, and delete functionality. Extracted document knowledge is automatically integrated into Chroney's business context alongside FAQs and website analysis, enabling accurate responses based on company documentation, policies, product specs, and other PDF materials.
+-   **Intelligent Product Catalog**: Enhanced product management with categories, tags, and relationship support (cross_sell, similar, complement, bundle) for smarter AI-driven product discovery and recommendations.
+-   **Shopify Integration & Auto-Sync**: A dedicated Shopify tab provides an overview of sync status, a product table for Shopify products, and settings for credentials and auto-sync. It supports automatic background synchronization of products from Shopify stores with configurable intervals, manual sync, and robust error handling.
+-   **Database Backup & Restore**: SuperAdmins can download complete database backups with schema and data.
+-   **Data Isolation**: All business data is isolated by `businessAccountId` at the database level.
+
+### System Design Choices
+-   **Database**: PostgreSQL with Drizzle ORM and Neon serverless driver, enforcing multi-tenancy and UUID primary keys.
+-   **Data Validation**: Zod schemas for end-to-end type safety.
+-   **State Management**: TanStack Query for server state; local React state for UI.
+-   **Security**: bcrypt for password hashing; `httpOnly`, `secure`, `sameSite=strict` session cookies; role-based middleware and database-level filtering.
+-   **Multi-Tenant Isolation**: Complete database-level isolation enforced across all storage methods and API routes using `businessAccountId`.
+-   **Chat Performance Optimizations**: Achieved through rotating intro messages, context-aware typing indicators, automatic memory reset, word-by-word animation, business context caching, parallel context loading, and smart tool selection.
+
+## External Dependencies
+
+-   **AI Services**: OpenAI API (GPT-4.1 nano for chat, GPT-4o for website analysis).
+-   **E-commerce Integration**: Shopify GraphQL Admin API (`@shopify/shopify-api`).
+-   **Database Services**: Neon Serverless PostgreSQL.
+-   **Web Scraping**: cheerio.
+-   **File Upload**: multer.
+-   **Security Libraries**: `bcrypt`, `cookie-parser`.
+-   **UI Component Libraries**: Radix UI.
+-   **Styling & Fonts**: Google Fonts, Tailwind CSS, PostCSS.
